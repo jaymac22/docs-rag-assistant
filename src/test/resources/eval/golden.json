@@ -1,0 +1,15 @@
+[
+  { "question": "Does collision coverage pay if I hit a tree?", "expectedTitle": "auto-policy-handbook", "expectedPhrase": "guardrail or a tree" },
+  { "question": "Is hitting a deer covered?", "expectedTitle": "auto-policy-handbook", "expectedPhrase": "deer" },
+  { "question": "What is the daily limit for rental car reimbursement?", "expectedTitle": "auto-policy-handbook", "expectedPhrase": "$40 per day" },
+  { "question": "How long is a newly bought car covered before I add it to my policy?", "expectedTitle": "auto-policy-handbook", "expectedPhrase": "14 days" },
+  { "question": "Am I covered when delivering food with my car?", "expectedTitle": "auto-policy-handbook", "expectedPhrase": "food delivery" },
+  { "question": "How soon do I need to report an accident?", "expectedTitle": "claims-process-guide", "expectedPhrase": "30 days" },
+  { "question": "When is a vehicle considered totaled?", "expectedTitle": "claims-process-guide", "expectedPhrase": "75%" },
+  { "question": "What can I do if I disagree with the settlement amount?", "expectedTitle": "claims-process-guide", "expectedPhrase": "appraisal" },
+  { "question": "Do I pay another deductible if the shop finds hidden damage?", "expectedTitle": "claims-process-guide", "expectedPhrase": "supplement" },
+  { "question": "How far will you tow my vehicle?", "expectedTitle": "roadside-and-glass-faq", "expectedPhrase": "15 miles" },
+  { "question": "How many roadside assistance calls do I get per year?", "expectedTitle": "roadside-and-glass-faq", "expectedPhrase": "four times" },
+  { "question": "Is fixing a chip in my windshield free?", "expectedTitle": "roadside-and-glass-faq", "expectedPhrase": "$0 deductible" },
+  { "question": "Does ADAS camera recalibration cost extra after a windshield replacement?", "expectedTitle": "roadside-and-glass-faq", "expectedPhrase": "Calibration is included" }
+]
