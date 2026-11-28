@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs RAG Assistant</title>
+  <style>
+    :root { --bg:#0f1115; --panel:#171a21; --line:#272b36; --text:#e6e8ee; --muted:#8a90a2; --accent:#7aa2ff; --ok:#3fb68b; --warn:#e0a84f; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px/1.55 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--text); }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 20px 120px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin: 0 0 24px; }
+    .docs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; align-items:center; }
+    .chip { background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:13px; color:var(--muted); }
+    .msg { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:12px 0; white-space:pre-wrap; }
+    .msg.q { border-color: transparent; background: #1e2433; }
+    .meta { font-size:12px; color:var(--muted); margin-top:10px; display:flex; gap:12px; flex-wrap:wrap; }
+    .badge { font-weight:600; }
+    .badge.ok { color:var(--ok); } .badge.warn { color:var(--warn); }
+    details { margin-top:10px; font-size:13px; }
+    details p { color:var(--muted); margin:6px 0 0; white-space:pre-wrap; }
+    form.ask { position:fixed; bottom:0; left:0; right:0; background:linear-gradient(transparent, var(--bg) 30%); padding:24px 20px; }
+    form.ask div { max-width:860px; margin:0 auto; display:flex; gap:8px; }
+    input[type=text] { flex:1; background:var(--panel); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:12px 14px; font-size:15px; }
+    button, label.btn { background:var(--accent); color:#0b1020; border:0; border-radius:10px; padding:0 18px; font-weight:600; cursor:pointer; font-size:14px; }
+    label.btn { background:transparent; color:var(--accent); border:1px solid var(--line); padding:4px 10px; border-radius:999px; font-weight:500; font-size:13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Docs RAG Assistant</h1>
+  <p class="sub">Answers come only from your documents, and every claim is cited.</p>
+  <div class="docs" id="docs"></div>
+  <div id="log"></div>
+</main>
+<form class="ask" id="ask">
+  <div>
+    <input type="text" id="q" placeholder="e.g. How far will roadside assistance tow my car?" autocomplete="off" required>
+    <button>Ask</button>
+  </div>
+</form>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  async function loadDocs() {
+    const docs = await fetch('/api/documents').then(r => r.json());
+    $('#docs').innerHTML = docs.map(d => `<span class="chip">${esc(d.title)} · ${d.chunkCount} chunks</span>`).join('')
+      + `<label class="btn">+ Upload<input type="file" id="file" accept=".pdf,.md,.txt" hidden></label>`;
+    $('#file').onchange = async (e) => {
+      const body = new FormData(); body.append('file', e.target.files[0]);
+      const r = await fetch('/api/documents', { method: 'POST', body });
+      if (!r.ok) alert((await r.json()).detail || 'Upload failed');
+      loadDocs();
+    };
+  }
+
+  $('#ask').onsubmit = async (e) => {
+    e.preventDefault();
+    const question = $('#q').value.trim(); if (!question) return;
+    $('#q').value = '';
+    $('#log').insertAdjacentHTML('beforeend', `<div class="msg q">${esc(question)}</div>`);
+    const holder = document.createElement('div'); holder.className = 'msg'; holder.textContent = 'Thinking…';
+    $('#log').appendChild(holder); holder.scrollIntoView({ behavior: 'smooth' });
+    try {
+      const a = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }) }).then(r => r.json());
+      holder.innerHTML = esc(a.answer)
+        + `<div class="meta"><span class="badge ${a.grounded ? 'ok' : 'warn'}">${a.grounded ? 'Grounded' : 'Not grounded'}</span>`
+        + `<span>${esc(a.model)}</span><span>retrieval ${a.retrievalMs} ms</span><span>generation ${a.generationMs} ms</span></div>`
+        + a.citations.map(c => `<details><summary>[${c.number}] ${esc(c.title)} · chunk ${c.chunkIndex} · sim ${c.similarity}</summary><p>${esc(c.snippet)}</p></details>`).join('');
+    } catch (err) {
+      holder.textContent = 'Request failed: ' + err.message;
+    }
+  };
+
+  loadDocs();
+</script>
+</body>
+</html>
