@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: docs-rag-assistant
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5433/rag
+    username: rag
+    password: rag
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+rag:
+  chunk-size: 600
+  chunk-overlap: 100
+  top-k: 5
+  # Below this cosine similarity the assistant answers "not in the documents"
+  # without calling the LLM, which avoids hallucinated answers and wasted tokens.
+  min-similarity: 0.30
+  seed-samples: false
+  llm:
+    # ollama | openai | extractive (no LLM: returns the best-matching passages)
+    provider: ollama
+    temperature: 0.1
+    ollama:
+      base-url: http://localhost:11434
+      model: llama3.2
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      model: gpt-4o-mini
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
